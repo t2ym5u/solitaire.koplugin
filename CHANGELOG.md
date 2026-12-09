@@ -6,9 +6,28 @@ Reconstructed from this repository's git history: each release lists the
 feature and fix commits it carried. Version bumps, screenshot additions
 and CI syncs are left out.
 
-## [1.3.8] - 2026-12-09
+## [1.4.0] - 2026-12-09
+
+### Added
+- Daily Challenge (menu): the same FreeCell deal for everyone today, drawn
+  from today's date. FreeCell because every one of its numbered deals but
+  #11982 (never drawn) is known to be winnable, and all cards are face up:
+  no luck of the draw decides the day. Starting it switches to FreeCell; a
+  Daily Challenge already started today resumes where it was, even after
+  other games. Solving it ticks the Dashboard's Daily Challenge.
+- Hint, in every variant: outlines one card that can be played and says
+  where it goes (a foundation, a column, a free cell, the waste, its pair),
+  or to draw / deal a row, without playing it. When nothing can be played,
+  it says so.
+- Records (menu → Records): games won per variant, and the streak of days
+  with one. A game won after a hint does not count.
+
+
 
 ### Changed
+- Picks up game-common 1.24.0: the shared Display setting (larger text,
+  thicker grid lines, landscape controls on the left), Records and Daily
+  Challenge solves, board zoom where cells are small.
 - Picks up game-common 1.23.0: timers and play time stop while the reader
   sleeps, and a saved game that can no longer be read offers to start a new
   one instead of keeping the game from opening.

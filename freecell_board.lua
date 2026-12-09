@@ -7,6 +7,7 @@ local function lrequire(name)
     return package.loaded[key]
 end
 
+local DailySeed = require("daily_seed")
 local UndoStack = require("undo_stack")
 local Cards     = lrequire("solitaire_cards")
 
@@ -79,6 +80,25 @@ end
 -- it; choosing it by number still deals it.
 FreeCellBoard.UNWINNABLE_DEAL = 11982
 
+-- The Daily Challenge's deal: drawn under today's seed (DailySeed.run), so
+-- every reader deals the same one all day; never the unwinnable one, so
+-- the day's deal can always be won.
+function FreeCellBoard.dailyDeal()
+    local deal
+    DailySeed.run("solitaire", function()
+        repeat
+            deal = math.random(MAX_DEAL)
+        until deal ~= FreeCellBoard.UNWINNABLE_DEAL
+    end)
+    return deal
+end
+
+-- Today's deal, marked as the Daily Challenge of DailySeed.today().
+function FreeCellBoard:resetDaily()
+    self:reset(FreeCellBoard.dailyDeal())
+    self.daily = DailySeed.today()
+end
+
 -- deal: 1..32000, or nil for a random (always winnable) one.
 function FreeCellBoard:reset(deal)
     deal = tonumber(deal)
@@ -88,6 +108,7 @@ function FreeCellBoard:reset(deal)
         until deal ~= FreeCellBoard.UNWINNABLE_DEAL
     end
     self.deal        = math.floor(deal)
+    self.daily       = nil   -- DailySeed.today() of a Daily Challenge deal
     self.tableau     = FreeCellBoard.msDeal(self.deal)
     self.cells       = { false, false, false, false }
     self.foundations = Cards.copyFoundations()
@@ -393,6 +414,7 @@ function FreeCellBoard:serialize()
     local data = self:_snapshot()
     data.variant = "freecell"
     data.deal    = self.deal
+    data.daily   = self.daily
     data.status  = self.status
     return data
 end
@@ -428,6 +450,7 @@ function FreeCellBoard:load(data)
         if self.cells[i] then self.cells[i].up = true end
     end
     self.deal     = tonumber(data.deal) or 0
+    self.daily    = tonumber(data.daily)
     self.status   = data.status == "won" and "won" or "playing"
     self.selected = nil
     self._undo    = UndoStack:new{ max_size = 200 }

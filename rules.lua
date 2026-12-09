@@ -17,6 +17,10 @@ Foundations: build up in the same suit, starting from the Ace.
 Tap a card to select it, then tap a destination pile or foundation to move it there. Tap the stock pile to draw new cards (or recycle the waste once the stock is empty). Double-tap a card to send it straight to its foundation.
 
 Undo takes back the last move; Auto-complete plays every card that can go to a foundation.
+
+Hint outlines a card you can play and says where it goes, without playing it: tap the destination to play it. A game won after a hint does not count in the records.
+
+Daily Challenge (menu): the same FreeCell deal for everyone today. Every FreeCell deal it draws can be won.
 ]]),
         fr = [[
 Solitaire Klondike — Règles
@@ -30,6 +34,10 @@ Fondations : construisez dans la même couleur, en partant de l'As.
 Touchez une carte pour la sélectionner, puis touchez une colonne ou une fondation de destination. Touchez la pioche pour tirer de nouvelles cartes (ou recycler la défausse une fois la pioche vide). Touchez deux fois une carte pour l'envoyer directement sur sa fondation.
 
 Annuler reprend le dernier coup ; Terminer automatiquement joue toutes les cartes qui peuvent aller sur une fondation.
+
+Astuce entoure une carte jouable et indique où la poser, sans la jouer : touchez la destination pour la jouer. Une partie gagnée après une astuce ne compte pas dans les records.
+
+Défi du jour (menu) : la même donne de FreeCell pour tout le monde aujourd'hui. Toutes les donnes qu'il tire peuvent être gagnées.
 ]],
     },
 
@@ -48,6 +56,10 @@ Only one card moves at a time, but a run in sequence moves as a whole when there
 Tap a card or a run to select it, then tap a column, a free cell or a foundation. Double-tap a card to send it to its foundation.
 
 Deals are numbered from 1 to 32000 like Microsoft FreeCell's; "Choose deal" replays one. Every deal can be won except #11982, the famous exception: a new game never deals it, but "Choose deal" still can.
+
+Hint outlines a card you can play and says where it goes, without playing it: tap the destination to play it. A game won after a hint does not count in the records.
+
+Daily Challenge (menu): the same FreeCell deal for everyone today. Every FreeCell deal it draws can be won.
 ]]),
         fr = [[
 FreeCell — Règles
@@ -63,6 +75,10 @@ Une seule carte bouge à la fois, mais une suite ordonnée se déplace d'un bloc
 Touchez une carte ou une suite pour la sélectionner, puis une colonne, une cellule libre ou une fondation. Touchez deux fois une carte pour l'envoyer sur sa fondation.
 
 Les donnes sont numérotées de 1 à 32000 comme dans le FreeCell de Microsoft ; « Choisir la donne » en rejoue une. Toutes les donnes sont gagnables sauf la n° 11982, l'exception célèbre : une nouvelle partie ne la distribue jamais, mais « Choisir la donne » le peut encore.
+
+Astuce entoure une carte jouable et indique où la poser, sans la jouer : touchez la destination pour la jouer. Une partie gagnée après une astuce ne compte pas dans les records.
+
+Défi du jour (menu) : la même donne de FreeCell pour tout le monde aujourd'hui. Toutes les donnes qu'il tire peuvent être gagnées.
 ]],
     },
 
@@ -77,6 +93,10 @@ Columns: any card can go on a card one rank higher, whatever its suit, but only 
 Stock (top left, with the number of deals left): tap it, or "Deal a row", to deal one card onto every column. You can only deal when no column is empty.
 
 Tap a card or a run to select it, then tap the destination column.
+
+Hint outlines a card you can play and says where it goes, without playing it: tap the destination to play it. A game won after a hint does not count in the records.
+
+Daily Challenge (menu): the same FreeCell deal for everyone today. Every FreeCell deal it draws can be won.
 ]]),
         fr = [[
 Spider — Règles
@@ -88,6 +108,10 @@ Colonnes : toute carte peut aller sur une carte de rang immédiatement supérieu
 Pioche (en haut à gauche, avec le nombre de donnes restantes) : touchez-la, ou « Distribuer une rangée », pour poser une carte sur chaque colonne. On ne peut distribuer que si aucune colonne n'est vide.
 
 Touchez une carte ou une suite pour la sélectionner, puis la colonne de destination.
+
+Astuce entoure une carte jouable et indique où la poser, sans la jouer : touchez la destination pour la jouer. Une partie gagnée après une astuce ne compte pas dans les records.
+
+Défi du jour (menu) : la même donne de FreeCell pour tout le monde aujourd'hui. Toutes les donnes qu'il tire peuvent être gagnées.
 ]],
     },
 
@@ -104,6 +128,10 @@ When no card fits, tap the stock to turn its next card onto the waste. The stock
 Your score is the number of cards left in the columns (lower is better).
 
 Every deal can be won, though not by every order of play.
+
+Hint outlines a card you can play and says where it goes, without playing it: tap the destination to play it. A game won after a hint does not count in the records.
+
+Daily Challenge (menu): the same FreeCell deal for everyone today. Every FreeCell deal it draws can be won.
 ]]),
         fr = [[
 Golf — Règles
@@ -117,6 +145,10 @@ Quand aucune carte ne convient, touchez la pioche pour retourner sa carte suivan
 Votre score est le nombre de cartes restant dans les colonnes (le plus bas est le meilleur).
 
 Chaque donne peut être gagnée, mais pas dans n'importe quel ordre de jeu.
+
+Astuce entoure une carte jouable et indique où la poser, sans la jouer : touchez la destination pour la jouer. Une partie gagnée après une astuce ne compte pas dans les records.
+
+Défi du jour (menu) : la même donne de FreeCell pour tout le monde aujourd'hui. Toutes les donnes qu'il tire peuvent être gagnées.
 ]],
     },
 
@@ -133,6 +165,10 @@ Tap the stock to turn its next card onto the waste; the top waste card can be pa
 The game is lost when no pair, King or stock card is left to play.
 
 Every deal can be won with the chosen number of passes, though not by every order of play.
+
+Hint outlines a card you can play and says where it goes, without playing it: tap the destination to play it. A game won after a hint does not count in the records.
+
+Daily Challenge (menu): the same FreeCell deal for everyone today. Every FreeCell deal it draws can be won.
 ]]),
         fr = [[
 Pyramide — Règles
@@ -146,6 +182,10 @@ Touchez la pioche pour retourner sa carte suivante sur la défausse ; la carte d
 La partie est perdue quand il ne reste ni paire, ni Roi, ni carte de pioche à jouer.
 
 Chaque donne peut être gagnée avec le nombre de passes choisi, mais pas dans n'importe quel ordre de jeu.
+
+Astuce entoure une carte jouable et indique où la poser, sans la jouer : touchez la destination pour la jouer. Une partie gagnée après une astuce ne compte pas dans les records.
+
+Défi du jour (menu) : la même donne de FreeCell pour tout le monde aujourd'hui. Toutes les donnes qu'il tire peuvent être gagnées.
 ]],
     },
 }

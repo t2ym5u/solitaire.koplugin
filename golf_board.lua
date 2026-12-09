@@ -219,6 +219,9 @@ end
 -- Returns "drew" | "empty" | "moved" | "won" | "lost" | "invalid" |
 -- "not_playing".
 function GolfBoard:tap(zone, pile)
+    -- Golf has no selection; `selected` only outlines a hinted card, and
+    -- any tap moves on from it.
+    self.selected = nil
     if self.status ~= "playing" then return "not_playing" end
     if zone == "stock" then
         if #self.stock == 0 then return "empty" end

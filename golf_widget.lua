@@ -66,16 +66,21 @@ function GolfWidget:paintBoard(bb, x, y)
         self:drawEmpty(bb, x + sw, y)
     end
 
+    -- Taps play at once, so nothing is ever selected here, except the
+    -- column top a hint points at (Hints, screen.lua).
+    local sel = board.selected
     local ty0 = y + sh + self.tableau_gap
     for pile = 1, COLS do
         local col = board.tableau[pile]
         local px = x + sw * (pile - 1)
+        local hinted = sel and sel.zone == "tableau" and sel.pile == pile
         if #col == 0 then
             self:drawEmpty(bb, px, ty0)
         else
             for i, card in ipairs(col) do
                 -- Buried cards are greyed: only the top one can be played.
-                self:drawFaceUp(bb, px, ty0 + (i - 1) * self.fan_offset, card, false, i < #col)
+                self:drawFaceUp(bb, px, ty0 + (i - 1) * self.fan_offset, card,
+                    hinted and i == #col, i < #col)
             end
         end
     end

@@ -19,8 +19,10 @@ local VerticalSpan    = require("ui/widget/verticalspan")
 local _               = require("i18n")
 local T               = require("ffi/util").template
 
-local MenuHelper = require("menu_helper")
-local ScreenBase = require("screen_base")
+local DailySeed   = require("daily_seed")
+local MenuHelper  = require("menu_helper")
+local PuzzleStats = require("puzzle_stats")
+local ScreenBase  = require("screen_base")
 
 local SolitaireBoardWidget = lrequire("board_widget")
 local FreeCellBoard        = lrequire("freecell_board")
@@ -28,6 +30,7 @@ local FreeCellWidget       = lrequire("freecell_widget")
 local SpiderWidget         = lrequire("spider_widget")
 local GolfWidget           = lrequire("golf_widget")
 local PyramidWidget        = lrequire("pyramid_widget")
+local Hints                = lrequire("hints")
 local Rules                = lrequire("rules")
 local Variants             = lrequire("variants")
 
@@ -44,6 +47,11 @@ local VARIANT_NAMES = {
     spider   = _("Spider"),
     golf     = _("Golf"),
     pyramid  = _("Pyramid"),
+}
+
+-- English msgids of the names above, for the records (shown through _()).
+local VARIANT_MSGIDS = {
+    klondike = "Klondike", freecell = "FreeCell", spider = "Spider", golf = "Golf", pyramid = "Pyramid",
 }
 
 local SPIDER_SUIT_LABELS = { [1] = _("1 suit"), [2] = _("2 suits"), [4] = _("4 suits") }
@@ -94,20 +102,94 @@ function SolitaireScreen:_loadVariant(variant)
     if ok then
         self.counted_played = state.counted_played and true or false
         self.counted_won    = state.counted_won and true or false
+        self.hints_used     = tonumber(state.hints_used) or 0
     else
         self.counted_played, self.counted_won = false, false
+        self.hints_used = 0
     end
+    -- Records: each variant has its own saved game, so the puzzle on screen
+    -- changed without a new deal. Forget whether the last one was solved:
+    -- the next look at this one only notes its state, and a won game
+    -- reopened is not counted a second time.
+    self._solve_seen = nil
 end
 
 function SolitaireScreen:serializeState()
     local data = Variants.serialize(self.variant, self.board)
     data.counted_played = self.counted_played
     data.counted_won    = self.counted_won
+    data.hints_used     = self.hints_used
     return data
 end
 
+-- Saves the game. The Daily Challenge is also kept apart ("daily_state"),
+-- so that starting another game and coming back to today's challenge
+-- resumes it instead of dealing it again.
 function SolitaireScreen:_save()
-    self.plugin:saveState(self:serializeState(), Variants.stateKey(self.variant))
+    local data = self:serializeState()
+    self.plugin:saveState(data, Variants.stateKey(self.variant))
+    if self.board.daily then self.plugin:saveSetting("daily_state", data) end
+end
+
+-- ---------------------------------------------------------------------------
+-- Records (game-common's puzzle_stats.lua): games won without a hint, per
+-- variant, and the Daily Challenge reported to the Dashboard. Each variant
+-- keeps its own "puzzle being played" (recordsSlot), as it keeps its save.
+-- ---------------------------------------------------------------------------
+
+function SolitaireScreen:solveRecord()
+    local b = self.board
+    if b.status ~= "won" then return nil end
+    return {
+        size     = VARIANT_MSGIDS[self.variant],
+        assisted = (self.hints_used or 0) > 0,
+        daily    = b.daily and PuzzleStats.dayOfSeed(b.daily) or false,
+    }
+end
+
+function SolitaireScreen:recordsSlot()
+    return self.variant
+end
+
+-- ---------------------------------------------------------------------------
+-- Daily Challenge: a FreeCell deal, the same for everyone today. FreeCell
+-- because every one of its deals but one (#11982, never drawn) is known to
+-- be winnable, and nothing is hidden: no luck of the draw decides the day.
+-- ---------------------------------------------------------------------------
+
+-- Today's challenge already played -- on screen, or put aside by a game
+-- started since -- is resumed where it was, never dealt again.
+function SolitaireScreen:onDailyGame()
+    local today = DailySeed.today()
+    if self.variant == "freecell" and self.board.daily == today then
+        self:_rebuild()
+        return
+    end
+    self:_save()
+    if self.variant ~= "freecell" then
+        self.plugin:saveSetting("variant", "freecell")
+        self:_loadVariant("freecell")
+        Device.input.disable_double_tap = self.disable_double_tap
+    end
+    self:newPuzzle()  -- records: another deal than the one on screen
+    local saved = self.plugin:getSetting("daily_state")
+    local board, ok
+    if type(saved) == "table" and tonumber(saved.daily) == today then
+        board, ok = Variants.restore("freecell", saved, self._get)
+    end
+    if ok then
+        self.board = board
+        self.counted_played = saved.counted_played and true or false
+        self.counted_won    = saved.counted_won and true or false
+        self.hints_used     = tonumber(saved.hints_used) or 0
+    else
+        self.board:resetDaily()
+        self.counted_played, self.counted_won = false, false
+        self.hints_used = 0
+    end
+    self._solve_seen = nil
+    self:_save()
+    self:_rebuild()
 end
 
 -- ---------------------------------------------------------------------------
@@ -166,6 +248,7 @@ end
 function SolitaireScreen:_menuItems()
     local items = {
         { text = _("New game"), callback = function() self:onNewGame() end },
+        self:makeDailyButtonConfig(),
         { text = T(_("Game: %1"), VARIANT_NAMES[self.variant]), callback = function() self:openVariantMenu() end },
     }
     local opt = self:_optionItem()
@@ -183,6 +266,7 @@ function SolitaireScreen:_actionButtons()
     elseif self.V.deal_button then
         buttons[2] = { text = _("Deal a row"), callback = function() self:onCellAction("stock") end }
     end
+    buttons[#buttons + 1] = { text = _("Hint"), callback = function() self:onHint() end }
     return buttons
 end
 
@@ -295,6 +379,7 @@ end
 
 function SolitaireScreen:onUndo()
     local ok = self.board:undo()
+    self.board.selected = nil
     self.board_widget:refresh()
     self:_save()
     self:refreshActionBar()
@@ -321,8 +406,48 @@ end
 function SolitaireScreen:onNewGame()
     Variants.reset(self.variant, self.board, self._get)
     self.counted_played, self.counted_won = false, false
+    self.hints_used = 0
     self:_save()
     self:_rebuild()
+end
+
+-- ---------------------------------------------------------------------------
+-- Hint: one legal move (hints.lua), outlined like a card the player picked
+-- and named in the status line, not played: tapping its destination plays
+-- it. A game won after a hint does not count in the records.
+-- ---------------------------------------------------------------------------
+
+local function hintText(move)
+    local card, onto = Hints.label(move.card), Hints.label(move.onto)
+    local k = move.kind
+    if k == "foundation" then return T(_("Hint: move %1 to its foundation."), card)
+    elseif k == "tableau" then return T(_("Hint: move %1 onto %2."), card, onto)
+    elseif k == "empty" then return T(_("Hint: move %1 to an empty column."), card)
+    elseif k == "cell" then return T(_("Hint: move %1 to a free cell."), card)
+    elseif k == "waste" then return T(_("Hint: play %1 onto %2."), card, onto)
+    elseif k == "king" then return T(_("Hint: remove %1."), card)
+    elseif k == "pair" then return T(_("Hint: pair %1 with %2."), card, onto)
+    elseif k == "deal" then return _("Hint: deal a row.")
+    elseif k == "recycle" then return _("Hint: turn the waste over to make a new stock.")
+    end
+    return _("Hint: draw from the stock.")
+end
+
+function SolitaireScreen:onHint()
+    local board = self.board
+    if board.status ~= "playing" then return end
+    local move = Hints.find(self.variant, board)
+    board.selected = move and move.from or nil
+    if not move then
+        self.board_widget:refresh()
+        self:updateStatus(_("No hint from here: undo or restart."))
+        return
+    end
+    self.hints_used = (self.hints_used or 0) + 1
+    self:markAssisted()
+    self:_save()
+    self.board_widget:refresh()
+    self:updateStatus(hintText(move))
 end
 
 -- ---------------------------------------------------------------------------
@@ -439,8 +564,10 @@ function SolitaireScreen:openDealDialog()
                         return
                     end
                     UIManager:close(dialog)
+                    self:newPuzzle()  -- records: a new deal, not through onNewGame
                     self.board:reset(n)
                     self.counted_played, self.counted_won = false, false
+                    self.hints_used = 0
                     self:_save()
                     self:_rebuild()
                 end,
@@ -462,7 +589,8 @@ function SolitaireScreen:_statusParts()
         local f = b.foundations
         return self:_drawCountLabel(), moves, T(_("Foundations: %1/52"), f.S + f.H + f.D + f.C)
     elseif v == "freecell" then
-        return T(_("Deal #%1"), b.deal), moves, T(_("Foundations: %1/52"), b:foundationCount())
+        return b.daily and _("Daily Challenge") or T(_("Deal #%1"), b.deal), moves,
+            T(_("Foundations: %1/52"), b:foundationCount())
     elseif v == "spider" then
         return T(_("Suits: %1"), b.suits), moves, T(_("Runs: %1/8"), #b.completed),
             T(_("Deals left: %1"), b:dealsLeft())
